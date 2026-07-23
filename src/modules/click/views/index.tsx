@@ -15,12 +15,12 @@ type TabId =
   | "Eligible";
 
 type Tab = {
-  label: string;
+  label: any ;
   id: TabId;
 };
 const tabs: Tab[] = [
   { label: "Orders (121)", id: "Orders" },
-  { label: "Clerks (40) +", id: "Clerks" },
+  { label: <span>Clerks (40) <span className={styles.plus}>+</span></span>, id: "Clerks" },
   { label: "Courts (32)", id: "Courts" },
   { label: "Districts (14)", id: "Districts" },
   { label: "Eligible Users (11)", id: "Eligible" },
