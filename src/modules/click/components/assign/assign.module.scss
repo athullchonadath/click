@@ -1,0 +1,196 @@
+/* Color Palette */
+:root {
+  --primary-purple: #4a213e;
+  --primary-purple-hover: #38182f;
+  --border-gray: #E4E4E4;
+  --bg-light-gray: #F5F5F5;
+}
+
+/* Trigger Button */
+.assignButton {
+  background-color: var(--primary-purple) !important;
+  border-color: var(--primary-purple) !important;
+  border-radius: 20px !important;
+  height: 40px !important;
+  padding: 0 24px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+.assignButton:hover {
+  background-color: var(--primary-purple-hover) !important;
+  border-color: var(--primary-purple-hover) !important;
+}
+
+/* Custom Modal Styling */
+.modalCustom :global(.ant-modal-content) {
+  border-radius: 16px;
+  padding: 28px 32px;
+}
+.modalCustom :global(.ant-modal-container){
+    padding: 17px 40px 40px;
+    
+}
+
+.modalCustom2{
+    max-width: 800px;
+}
+
+/* Modal Header */
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 40px;
+  font-family: "manrope";
+}
+
+.modalHeaderBlock {
+  margin-bottom: 24px;
+}
+
+.modalTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  margin:20px 0 4px 0;
+  font-family: "manrope";
+
+}
+
+.modalSubtitle {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+  font-family: "manrope";
+
+}
+
+.addNewBtn {
+  background-color: var(--primary-purple) !important;
+  border-color: var(--primary-purple) !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  position: absolute;
+  right: 50px;
+  top: 20px;
+}
+
+.addNewBtn:hover {
+  background-color: var(--primary-purple-hover) !important;
+}
+
+/* Clerk List & Select */
+.clerkList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.clerkItem {
+  display: flex;
+  align-items: center;
+}
+
+.clerkInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 8px;
+}
+
+.clerkName {
+  font-weight: 500;
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.moreClerksSection {
+  margin-bottom: 32px;
+}
+
+.sectionLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 8px;
+}
+.selectInput{
+  height: 54px !important;
+  background-color: var(--bg-light-gray) !important;
+  border: 1px solid var(--border-gray) !important;
+}
+.selectInput :global(.ant-select-selector) {
+  background-color: var(--bg-light-gray) !important;
+  border: 1px solid var(--border-gray) !important;
+  border-radius: 8px !important;
+  height: 54px !important;
+  display: flex;
+  align-items: center;
+}
+
+/* Form Styling */
+.fieldLabel {
+  font-weight: 500;
+  color: #374151;
+  font-size: 13px;
+}
+
+.customInput {
+  background-color: var(--bg-light-gray);
+  border: 1px solid var(--border-gray);
+  border-radius: 8px;
+  height: 44px;
+}
+
+.phoneInputGroup :global(.ant-input-group-addon) {
+  background-color: var(--bg-light-gray);
+  border-radius: 8px 0 0 8px;
+}
+
+.phoneInputGroup :global(.ant-input) {
+  height: 44px;
+  background-color: var(--bg-light-gray);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Footer Buttons */
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.cancelBtn {
+  border-radius: 20px !important;
+  height: 40px !important;
+  padding: 0 28px !important;
+  border: 1px solid #111827 !important;
+  color: #111827 !important;
+  font-weight: 500 !important;
+}
+
+.cancelBtn:hover {
+  border-color: #000000 !important;
+  color: #000000 !important;
+}
+
+.submitBtn {
+  background-color: var(--primary-purple) !important;
+  border-color: var(--primary-purple) !important;
+  border-radius: 20px !important;
+  height: 40px !important;
+  padding: 0 28px !important;
+  font-weight: 500 !important;
+}
+
+.submitBtn:hover {
+  background-color: var(--primary-purple-hover) !important;
+}

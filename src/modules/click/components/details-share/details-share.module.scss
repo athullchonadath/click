@@ -1,0 +1,10 @@
+.modalStyle{
+    font-family: "manrope";
+    & :global(.ant-typography){
+    font-family: "manrope";
+
+    }
+    & :global(.ant-modal-body) > div{
+        justify-content: space-between;
+    }
+}

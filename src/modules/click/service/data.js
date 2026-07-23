@@ -1,0 +1,32 @@
+export const initialOrders = [
+  {
+    key: '1',
+    user: { name: 'Soji Abraham', phone: '91 80861 65790', id: 'OP/000251/2026' },
+    court: { name: 'Court Complex, Kunnamkullam', location: 'Thrissur' },
+    product: { type: 'Judgement', id: '#584854', price: '₹3,500' },
+    date: { time: '7 Feb 2026', subtime: '12:57 PM', days: '' },
+    status: 'cancelled',
+    tags: ['Subscription Pending', 'Gouri',  'Aadhaar Verified'],
+    clerk: { type: 'assigned', name: 'Shabarinath' },
+  },
+  {
+    key: '2',
+    user: { name: 'Shaman', phone: '91 80861 65790', id: 'OS/000850/2026' },
+    court: { name: 'District Court Thrissur', location: 'Thrissur' },
+    product: { type: 'Interim Order', id: '#487565', price: '$150' },
+    date: { time: '7 Feb 2026', subtime: '12:57 PM', days: '03 days since payment' },
+    status: 'order placed',
+    tags: ['Subscription Pending', 'Gouri',  'Aadhaar Verified'],
+    clerk: { type: 'unassigned' },
+  },
+  {
+    key: '3',
+    user: { name: 'Gopalan', phone: '91 80861 65790', id: 'OS/000850/2026' },
+    court: { name: 'District Court Thrissur', location: 'Thrissur' },
+    product: { type: 'Other', id: 'Joint Petition Filed Under Section 13 B', price: '₹2,500' },
+    date: { time: '7 Feb 2026', subtime: '12:57 PM', days: '11 days since payment' },
+    status: 'payment completed',
+    tags: ['Subscription Pending', 'Gouri', 'Add Case', ],
+    clerk: { type: 'unassigned' },
+  },
+];
