@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { TABS } from "./data";
 import { X, Copy, Check } from "lucide-react";
 import { OrderData, OrderDetailsModalProps, TabId } from "./types";
@@ -150,10 +150,13 @@ export default function OrderDetailsModal({
             <div className={styles.tabList}>
               {TABS.map((tab, idx) => {
                 const isActive = activeTab === tab.id;
+
                 return (
                   <button
                     key={tab.id}
-                    ref={(el) => (tabRefs.current[idx] = el)}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
                     onClick={() => setActiveTab(tab.id)}
                     className={`${styles.tab} ${isActive ? styles.tabActive : ""}`}
                   >

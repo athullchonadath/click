@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Table,
   Button,
@@ -22,15 +22,55 @@ import {
   DownOutlined,
   CheckOutlined,
 } from "@ant-design/icons";
+import type { ColumnsType } from "antd/es/table";
 import Icons from "../../../themes/icons";
 import AssignClerkModal from "../components/assign/assign";
 import OrderDetailsModal from "../components/view-modal/view-modal";
 import OrderDetailsShareModal from "../components/details-share/details-share";
 import styles from "./orders-dashboard.module.scss";
 
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+type CaseStatus = "cancelled" | "order placed" | "payment completed";
+
+interface CaseTag {
+  id: string;
+  name: string;
+  color: string;
+}
+
+interface CaseRecord {
+  key: string;
+  id: number;
+  userName: string;
+  userPhone: string;
+  caseRef: string;
+  address: string;
+  courtName: string;
+  courtDistrict: string;
+  productName: string;
+  productSubtext?: string;
+  productPrice: string;
+  orderDate: string;
+  orderTime: string;
+  daysNotice: string | null;
+  status: CaseStatus;
+  tags: string[]; // tag IDs
+  clerk: string | null;
+}
+
+export interface BuildColumnsProps {
+  setIsModalOpenView: (open: boolean) => void;
+}
+
+// ---------------------------------------------------------------------------
+// Static data
+// ---------------------------------------------------------------------------
 
 // Pre-defined color palette matching Figma Design
-const TAG_COLORS = [
+const TAG_COLORS: string[] = [
   "#6B8FA3", // Subscription Pending (Muted Blue)
   "#8FA88F", // Nakul (Muted Green)
   "#C27A6B", // Follow up (Terracotta)
@@ -44,7 +84,7 @@ const TAG_COLORS = [
   "#5C283B",
 ];
 
-const INITIAL_TAGS = [
+const INITIAL_TAGS: CaseTag[] = [
   { id: "1", name: "Subscription Pending", color: "#6B8FA3" },
   { id: "2", name: "Nakul", color: "#8FA88F" },
   { id: "3", name: "Follow up case for Details", color: "#C27A6B" },
@@ -57,7 +97,7 @@ const INITIAL_TAGS = [
   { id: "10", name: "Gouri", color: "#6F9A94" },
 ];
 
-const INITIAL_CASES = [
+const INITIAL_CASES: CaseRecord[] = [
   {
     key: "1",
     id: 1,
@@ -115,45 +155,39 @@ const INITIAL_CASES = [
   },
 ];
 
-export interface type {
-  setIsModalOpenView: boolean;
-}
+// ---------------------------------------------------------------------------
+// Component
+// ---------------------------------------------------------------------------
 
-export default function BuildColumns({ setIsModalOpenView }: type) {
-  // injectStyles();
-
+export default function BuildColumns({ setIsModalOpenView }: BuildColumnsProps) {
   // State Management
-  const [cases, setCases] = useState(INITIAL_CASES);
-  const [availableTags, setAvailableTags] = useState(INITIAL_TAGS);
+  const [cases, setCases] = useState<CaseRecord[]>(INITIAL_CASES);
+  const [availableTags, setAvailableTags] = useState<CaseTag[]>(INITIAL_TAGS);
 
   // Create Tag Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newTagName, setNewTagName] = useState("");
-  const [selectedColor, setSelectedColor] = useState(TAG_COLORS[0]);
-  const [editingTagId, setEditingTagId] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [newTagName, setNewTagName] = useState<string>("");
+  const [selectedColor, setSelectedColor] = useState<string>(TAG_COLORS[0]);
+  const [editingTagId, setEditingTagId] = useState<string | null>(null);
 
   // Active row popover control
-  const [activePopoverRow, setActivePopoverRow] = useState(null);
+  const [activePopoverRow, setActivePopoverRow] = useState<string | null>(null);
 
   // Clerk assignment modal state
-  const [assignModalRow, setAssignModalRow] = useState(null);
-  const [clerkInput, setClerkInput] = useState("");
+  const [assignModalRow, setAssignModalRow] = useState<string | null>(null);
+  const [clerkInput, setClerkInput] = useState<string>("");
 
-  const [isModalOpenShare, setIsModalOpenShare] = useState(false);
-
-  //   const [isModalOpenAssign, setIsModalOpenAssign] = useState(false);
-
-  // const handleOpenModal = () => isModalOpenAssign(true);
-  // const handleCloseModal = () => isModalOpenAssign(false);
-  const [isModalOpen2, setIsModalOpen2] = useState(false);
+  const [isModalOpenShare, setIsModalOpenShare] = useState<boolean>(false);
+  const [isModalOpen2, setIsModalOpen2] = useState<boolean>(false);
+  const [isModalOrderDetails, setIsModaOrderDetails] = useState<boolean>(false);
 
   // Toast Handler for Copy Address
-  const handleCopyAddress = (address) => {
+  const handleCopyAddress = (address: string): void => {
     navigator.clipboard.writeText(address);
     message.success("Address copied to clipboard!");
   };
 
-  const handleAddOrUpdateTag = () => {
+  const handleAddOrUpdateTag = (): void => {
     if (!newTagName.trim()) {
       message.warning("Please enter a tag name");
       return;
@@ -171,7 +205,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       message.success("Tag updated successfully");
     } else {
       // Create Tag
-      const newTag = {
+      const newTag: CaseTag = {
         id: Date.now().toString(),
         name: newTagName.trim(),
         color: selectedColor,
@@ -187,14 +221,14 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     setIsModalOpen(false);
   };
 
-  const handleOpenEditTag = (tag) => {
+  const handleOpenEditTag = (tag: CaseTag): void => {
     setEditingTagId(tag.id);
     setNewTagName(tag.name);
     setSelectedColor(tag.color);
     setIsModalOpen(true);
   };
 
-  const handleDeleteTag = (tagId) => {
+  const handleDeleteTag = (tagId: string): void => {
     setAvailableTags((prev) => prev.filter((t) => t.id !== tagId));
     // Remove tag from cases
     setCases((prev) =>
@@ -206,7 +240,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     message.info("Tag deleted");
   };
 
-  const handleToggleTagForCase = (rowKey, tagId) => {
+  const handleToggleTagForCase = (rowKey: string, tagId: string): void => {
     setCases((prev) =>
       prev.map((item) => {
         if (item.key === rowKey) {
@@ -221,7 +255,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     );
   };
 
-  const handleRemoveTagPill = (rowKey, tagId) => {
+  const handleRemoveTagPill = (rowKey: string, tagId: string): void => {
     setCases((prev) =>
       prev.map((item) => {
         if (item.key === rowKey) {
@@ -232,7 +266,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     );
   };
 
-  const handleStatusChange = (rowKey, newStatus) => {
+  const handleStatusChange = (rowKey: string, newStatus: CaseStatus): void => {
     setCases((prev) =>
       prev.map((item) =>
         item.key === rowKey ? { ...item, status: newStatus } : item,
@@ -241,7 +275,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     message.success(`Status updated to ${newStatus}`);
   };
 
-  const handleAssignClerk = () => {
+  const handleAssignClerk = (): void => {
     if (!clerkInput.trim()) {
       message.warning("Enter clerk name");
       return;
@@ -256,7 +290,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     setClerkInput("");
   };
 
-  const renderTagPopoverContent = (rowRecord) => (
+  const renderTagPopoverContent = (rowRecord: CaseRecord) => (
     <div className={styles.popoverContainer}>
       <Button
         className={styles.createNewTagBtn}
@@ -298,13 +332,13 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     </div>
   );
 
-  const columns = [
+  const columns: ColumnsType<CaseRecord> = [
     {
       title: "#",
       dataIndex: "id",
       key: "id",
       width: 10,
-      render: (id) => (
+      render: (id: number) => (
         <span style={{ color: "#71717a", fontWeight: 600 }}>{id}</span>
       ),
     },
@@ -313,16 +347,12 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       dataIndex: "userName",
       key: "userInfo",
       width: 170,
-      render: (_, record) => (
+      render: (_: unknown, record: CaseRecord) => (
         <div className={styles.userInfoCell}>
           <div className={styles.userName}>{record.userName}</div>
           <div className={styles.userPhone}>
             {record.userPhone}
             <Tooltip title="Copy Phone">
-              {/* <CopyOutlined style={{ cursor: 'pointer', fontSize: '13px' }} onClick={() => {
-                navigator.clipboard.writeText(record.userPhone);
-                message.info('Phone copied');
-              }} /> */}
               <span
                 style={{ cursor: "pointer" }}
                 onClick={() => {
@@ -350,7 +380,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       dataIndex: "courtName",
       key: "courtComplex",
       width: 150,
-      render: (_, record) => (
+      render: (_: unknown, record: CaseRecord) => (
         <div>
           <div className={styles.textBold}>{record.courtName}</div>
           <div className={styles.priceText}>{record.courtDistrict}</div>
@@ -359,11 +389,10 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     },
     {
       title: "PRODUCTS",
-
       dataIndex: "productName",
       key: "products",
       width: 140,
-      render: (_, record) => (
+      render: (_: unknown, record: CaseRecord) => (
         <div>
           <div className={styles.textBold}>{record.productName}</div>
           {record.productSubtext && (
@@ -380,7 +409,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       dataIndex: "orderDate",
       key: "orderDate",
       width: 140,
-      render: (_, record) => (
+      render: (_: unknown, record: CaseRecord) => (
         <div>
           <div className={styles.textBold}>{record.orderDate}</div>
           <div className={styles.priceText}>{record.orderTime}</div>
@@ -400,15 +429,14 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       dataIndex: "status",
       key: "status",
       width: 160,
-      render: (status, record) => (
+      render: (status: CaseStatus, record: CaseRecord) => (
         <div>
-          <Select
+          <Select<CaseStatus | string>
             value="Update status"
             className={styles.statusSelect}
-            // className={styles.statusSelect}
             style={{ width: "100%" }}
             suffixIcon={Icons.arrowDown}
-            onChange={(value) => handleStatusChange(record.key, value)}
+            onChange={(value) => handleStatusChange(record.key, value as CaseStatus)}
             options={[
               { value: "cancelled", label: "Cancelled" },
               { value: "order placed", label: "Order Placed" },
@@ -443,7 +471,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       title: "ORDER DETAILS / E-SIGN",
       key: "orderDetails",
       width: 60,
-      render: (_, record) => (
+      render: (_: unknown, record: CaseRecord) => (
         <div>
           <Button
             className={styles.actionBtn2}
@@ -469,7 +497,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       ),
       key: "tagsNote",
       width: 230,
-      render: (_, record) => (
+      render: (_: unknown, record: CaseRecord) => (
         <div>
           <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
             <Popover
@@ -477,7 +505,6 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
               trigger="click"
               placement="bottomLeft"
               open={activePopoverRow === record.key}
-              // className={styles.statusSelect}
               onOpenChange={(visible) =>
                 setActivePopoverRow(visible ? record.key : null)
               }
@@ -541,7 +568,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
       dataIndex: "clerk",
       key: "clerk",
       width: 130,
-      render: (clerk, record) => {
+      render: (clerk: string | null, record: CaseRecord) => {
         if (clerk) {
           return (
             <div>
@@ -588,14 +615,12 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
     },
   ];
 
-  const [isModalOrderDetails, setIsModaOrderDetails] = useState(false);
-
   return (
     <div className={styles.container}>
       <div className={styles.card}>
         {/* Antd Table Render */}
         <div className={styles.tableWrapper}>
-          <Table
+          <Table<CaseRecord>
             columns={columns}
             dataSource={cases}
             pagination={false}
@@ -605,7 +630,7 @@ export default function BuildColumns({ setIsModalOpenView }: type) {
         </div>
       </div>
 
-      {}
+      {/* Create/Edit Tag Modal */}
       <Modal
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}

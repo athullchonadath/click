@@ -1,12 +1,21 @@
 import React from 'react';
 import { Modal, Button, Row, Col, Typography, message } from 'antd';
 import { CopyOutlined, CloseOutlined } from '@ant-design/icons';
-import styles from "./details-share.module.scss";
+import styles from './details-share.module.scss';
 
 const { Title, Text } = Typography;
 
-// Sample Data matching the Figma design
-const orderDetailsData = [
+interface OrderDetail {
+  label: string;
+  value: string;
+}
+
+interface OrderDetailsShareModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+const orderDetailsData: OrderDetail[] = [
   { label: 'APPLICANT', value: 'Laisamma George (Petitioner)' },
   { label: 'CASE NUMBER', value: 'WA 233/2024' },
   { label: 'CASE NAME', value: 'Laisamma George & Other vs State Of Kerala & Others' },
@@ -17,15 +26,22 @@ const orderDetailsData = [
   { label: 'ORDER DATE', value: '22-Feb-2026' },
 ];
 
-const OrderDetailsShareModal = ({ open, onClose }) => {
-  // Handle copying details to clipboard
-  const handleCopyDetails = () => {
+const OrderDetailsShareModal: React.FC<OrderDetailsShareModalProps> = ({
+  open,
+  onClose,
+}) => {
+  const handleCopyDetails = async (): Promise<void> => {
     const formattedText = orderDetailsData
       .map((item) => `${item.label}: ${item.value}`)
       .join('\n');
 
-    navigator.clipboard.writeText(formattedText);
-    message.success('Order details copied to clipboard!');
+    try {
+      await navigator.clipboard.writeText(formattedText);
+      message.success('Order details copied to clipboard!');
+    } catch (error) {
+      message.error('Failed to copy order details.');
+      console.error('Copy failed:', error);
+    }
   };
 
   return (
@@ -33,7 +49,7 @@ const OrderDetailsShareModal = ({ open, onClose }) => {
       open={open}
       onCancel={onClose}
       footer={null}
-      closeIcon={null} // Custom header close icon used below
+      closeIcon={null}
       width={720}
       className={styles.modalStyle}
       modalRender={(modal) => (
@@ -56,7 +72,7 @@ const OrderDetailsShareModal = ({ open, onClose }) => {
       <div
         style={{
           display: 'flex',
-          justify: 'space-between',
+          justifyContent: 'space-between',
           alignItems: 'center',
           marginBottom: '32px',
         }}
@@ -96,7 +112,11 @@ const OrderDetailsShareModal = ({ open, onClose }) => {
 
           <Button
             type="text"
-            icon={<CloseOutlined style={{ fontSize: '20px', color: '#1f1f1f' }} />}
+            icon={
+              <CloseOutlined
+                style={{ fontSize: '20px', color: '#1f1f1f' }}
+              />
+            }
             onClick={onClose}
             style={{
               padding: 0,
@@ -127,6 +147,7 @@ const OrderDetailsShareModal = ({ open, onClose }) => {
                 {item.label}
               </Text>
             </Col>
+
             <Col span={15}>
               <Text
                 style={{

@@ -1,10 +1,20 @@
+import { FC } from "react";
 import { Modal, Button, Row, Col, Typography, message } from "antd";
 import { CopyOutlined, CloseOutlined } from "@ant-design/icons";
 
 const { Title, Text } = Typography;
 
-// Sample Data matching the Figma design
-const orderDetailsData = [
+interface OrderDetailsModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+interface OrderDetail {
+  label: string;
+  value: string;
+}
+
+const orderDetailsData: OrderDetail[] = [
   { label: "APPLICANT", value: "Laisamma George (Petitioner)" },
   { label: "CASE NUMBER", value: "WA 233/2024" },
   {
@@ -18,15 +28,22 @@ const orderDetailsData = [
   { label: "ORDER DATE", value: "22-Feb-2026" },
 ];
 
-const OrderDetailsModal = ({ open, onClose }) => {
-  // Handle copying details to clipboard
-  const handleCopyDetails = () => {
+const OrderDetailsModal: FC<OrderDetailsModalProps> = ({
+  open,
+  onClose,
+}) => {
+  const handleCopyDetails = async (): Promise<void> => {
     const formattedText = orderDetailsData
       .map((item) => `${item.label}: ${item.value}`)
       .join("\n");
 
-    navigator.clipboard.writeText(formattedText);
-    message.success("Order details copied to clipboard!");
+    try {
+      await navigator.clipboard.writeText(formattedText);
+      message.success("Order details copied to clipboard!");
+    } catch (error) {
+      message.error("Failed to copy order details");
+      console.error("Copy failed:", error);
+    }
   };
 
   return (
@@ -34,7 +51,7 @@ const OrderDetailsModal = ({ open, onClose }) => {
       open={open}
       onCancel={onClose}
       footer={null}
-      closeIcon={null} // Custom header close icon used below
+      closeIcon={null}
       width={720}
       modalRender={(modal) => (
         <div
@@ -52,11 +69,10 @@ const OrderDetailsModal = ({ open, onClose }) => {
         body: { padding: "36px 40px" },
       }}
     >
-      {/* Header Section */}
       <div
         style={{
           display: "flex",
-          justify: "space-between",
+          justifyContent: "space-between",
           alignItems: "center",
           marginBottom: "32px",
         }}
@@ -97,7 +113,9 @@ const OrderDetailsModal = ({ open, onClose }) => {
           <Button
             type="text"
             icon={
-              <CloseOutlined style={{ fontSize: "20px", color: "#1f1f1f" }} />
+              <CloseOutlined
+                style={{ fontSize: "20px", color: "#1f1f1f" }}
+              />
             }
             onClick={onClose}
             style={{
@@ -112,9 +130,8 @@ const OrderDetailsModal = ({ open, onClose }) => {
         </div>
       </div>
 
-      {/* Details List */}
       <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
-        {orderDetailsData.map((item, index) => (
+        {orderDetailsData.map((item: OrderDetail, index: number) => (
           <Row key={index} align="top">
             <Col span={9}>
               <Text
@@ -129,6 +146,7 @@ const OrderDetailsModal = ({ open, onClose }) => {
                 {item.label}
               </Text>
             </Col>
+
             <Col span={15}>
               <Text
                 style={{

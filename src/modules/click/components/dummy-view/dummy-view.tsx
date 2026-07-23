@@ -1,6 +1,10 @@
 import styles from './dummy-view.module.scss';
 
-export default function DummyView({ title }) {
+interface DummyViewProps {
+  title: string;
+}
+
+export default function DummyView({ title }: DummyViewProps) {
   return (
     <div className={styles.dummyView}>
       <h1

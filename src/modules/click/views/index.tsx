@@ -1,17 +1,24 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Table, Select, Pagination } from "antd";
-import { Upload, SlidersHorizontal, Search } from "lucide-react";
-import { initialOrders } from "../service/data";
 import BuildColumns from "./column";
-import styles from "./orders-dashboard.module.scss";
-import { OrderData } from "../components/view-modal/types";
-import OrderDetailsModal from "../components/view-modal/view-modal";
 import Icons from "../../../themes/icons";
-import AssignClerkModal from "../components/assign/assign";
+import { Select, Pagination } from "antd";
+import OrderDetailsModal from "../components/view-modal/view-modal";
+import styles from "./orders-dashboard.module.scss";
 
-const tabs = [
+type TabId =
+  | "Orders"
+  | "Clerks"
+  | "Courts"
+  | "Districts"
+  | "Eligible";
+
+type Tab = {
+  label: string;
+  id: TabId;
+};
+const tabs: Tab[] = [
   { label: "Orders (121)", id: "Orders" },
   { label: "Clerks (40) +", id: "Clerks" },
   { label: "Courts (32)", id: "Courts" },
@@ -20,10 +27,18 @@ const tabs = [
 ];
 
 export default function OrdersDashboard() {
-  const [activeTab, setActiveTab] = useState("Orders");
-  const [orders, setOrders] = useState(initialOrders);
+  const [activeTab, setActiveTab] = useState<TabId>("Orders");
+  const [isModalOpen, setIsModalOpenView] = useState(false);
   const [indicatorStyle, setIndicatorStyle] = useState({ left: 4, width: 0 });
-  const tabRefs = useRef({});
+
+const tabRefs = useRef<Record<TabId, HTMLDivElement | null>>({
+  Orders: null,
+  Clerks: null,
+  Courts: null,
+  Districts: null,
+  Eligible: null,
+});
+
 
   // Dynamic calculation of sliding tab flow background
   useEffect(() => {
@@ -35,41 +50,6 @@ export default function OrdersDashboard() {
       });
     }
   }, [activeTab]);
-
-  const handleAddTag = (recordKey, newTag) => {
-    setOrders((prev) =>
-      prev.map((order) => {
-        if (order.key === recordKey && !order.tags.includes(newTag)) {
-          return { ...order, tags: [...order.tags, newTag] };
-        }
-        return order;
-      }),
-    );
-  };
-
-  const handleRemoveTag = (recordKey, tagToRemove) => {
-    setOrders((prev) =>
-      prev.map((order) => {
-        if (order.key === recordKey) {
-          return {
-            ...order,
-            tags: order.tags.filter((t) => t !== tagToRemove),
-          };
-        }
-        return order;
-      }),
-    );
-  };
-
-  const [isModalOpen, setIsModalOpenView] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<OrderData | null>(null);
-
-  const handleViewOrder = (order: OrderData) => {
-    setSelectedOrder(order);
-    setIsModalOpenView(true);
-  };
-
-  // const columns = buildColumns({ handleAddTag, handleRemoveTag });
 
   return (
     <>
@@ -107,7 +87,10 @@ export default function OrdersDashboard() {
           {tabs.map((tab) => (
             <div
               key={tab.id}
-              ref={(el) => (tabRefs.current[tab.id] = el)}
+              ref={(el) => {
+  tabRefs.current[tab.id] = el;
+}}
+
               className={`${styles.tabItem} ${activeTab === tab.id ? styles.tabItemActive : ""}`}
               onClick={() => setActiveTab(tab.id)}
             >
@@ -119,7 +102,6 @@ export default function OrdersDashboard() {
           <Select
             defaultValue="ORDERS"
             style={{ width: 140 }}
-            // bordered={false}
             placeholder="Types"
             suffixIcon={Icons.arrowDown}
             options={[{ value: "ORDERS", label: "ORDERS" }]}
@@ -142,17 +124,10 @@ export default function OrdersDashboard() {
         </div>
       </div>
 
-      {/* {selectedOrder && ( */}
       <OrderDetailsModal
         open={isModalOpen}
         onClose={() => setIsModalOpenView(false)}
       />
-      {/* )} */}
-
-      {/* <AssignClerkModal
-      setIsAssignOpen={()=> setIsAssignOpen(false)}
-
-      /> */}
     </>
   );
 }
